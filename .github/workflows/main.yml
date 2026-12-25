@@ -24,9 +24,6 @@ jobs:
           distribution: temurin
           java-version: 17
 
-      - name: Setup Android SDK
-        uses: android-actions/setup-android@v3
-
       - name: Install web dependencies & build
         run: |
           npm install --legacy-peer-deps
@@ -39,13 +36,19 @@ jobs:
       - name: Build Debug APK
         working-directory: android
         run: |
-          ls -la
-          chmod +x ./gradlew
-          ./gradlew assembleDebug
+          if [ -f ./gradlew ]; then
+            chmod +x ./gradlew
+            ./gradlew assembleDebug
+          else
+            echo "gradlew missing"
+            ls -la
+            exit 1
+          fi
 
       - name: Upload APK Artifact
         uses: actions/upload-artifact@v4
         with:
-          name: tap-master-debug-apk
-          path: android/app/build/outputs/apk/debug/*.apk
+          name: tap-master-debug-ap
+          
+        path: android/app/build/outputs/apk/debug/*.apk
           
