@@ -27,8 +27,11 @@ jobs:
       - name: Install web dependencies & build
         run: |
           if [ -f package.json ]; then
-            npm ci || npm install
+            npm install --legacy-peer-deps
             npm run build || true
+            if [ -d android ] && [ -f capacitor.config.json -o -f capacitor.config.ts ]; then
+              npx cap sync android || true
+            fi
           fi
 
       - name: Build Debug APK
@@ -42,4 +45,5 @@ jobs:
         with:
           name: tap-master-debug-apk
           path: android/app/build/outputs/apk/debug/*.apk
+
           
