@@ -36,14 +36,12 @@ jobs:
       - name: Build Debug APK
         working-directory: android
         run: |
-          if [ -f ./gradlew ]; then
-            chmod +x ./gradlew
-            ./gradlew assembleDebug
-          else
-            echo "gradlew missing"
-            ls -la
-            exit 1
+          if [ ! -f ./gradlew ]; then
+            sudo apt-get update -y && sudo apt-get install -y gradle
+            gradle wrapper --gradle-version 8.7 --distribution-type bin || gradle wrapper
           fi
+          chmod +x ./gradlew
+          ./gradlew assembleDebug
 
       - name: Upload APK Artifact
         uses: actions/upload-artifact@v4
