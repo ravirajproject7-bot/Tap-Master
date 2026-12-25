@@ -24,19 +24,22 @@ jobs:
           distribution: temurin
           java-version: 17
 
+      - name: Setup Android SDK
+        uses: android-actions/setup-android@v3
+
       - name: Install web dependencies & build
         run: |
-          if [ -f package.json ]; then
-            npm install --legacy-peer-deps
-            npm run build || true
-            if [ -d android ] && [ -f capacitor.config.json -o -f capacitor.config.ts ]; then
-              npx cap sync android || true
-            fi
+          npm install --legacy-peer-deps
+          npm run build
+          if [ ! -f android/gradlew ]; then
+            npx cap add android || true
           fi
+          npx cap sync android || true
 
       - name: Build Debug APK
         working-directory: android
         run: |
+          ls -la
           chmod +x ./gradlew
           ./gradlew assembleDebug
 
@@ -45,5 +48,4 @@ jobs:
         with:
           name: tap-master-debug-apk
           path: android/app/build/outputs/apk/debug/*.apk
-
           
