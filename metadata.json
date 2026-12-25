@@ -1,0 +1,8 @@
+{
+  "name": "Remix  TAP MASTER",
+  "description": "A fast, mobile-friendly 2D arcade game where you tap colorful targets against a 30-second countdown timer to rack up high scores.",
+  "requestFramePermissions": [],
+  "majorCapabilities": [
+    "MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"
+  ]
+}
