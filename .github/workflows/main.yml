@@ -48,7 +48,6 @@ jobs:
       - name: Upload APK Artifact
         uses: actions/upload-artifact@v4
         with:
-          name: tap-master-debug-ap
-          
-        path: android/app/build/outputs/apk/debug/*.apk
+          name: tap-master-debug-apk
+          path: android/app/build/outputs/apk/debug/*.apk
           
