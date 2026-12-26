@@ -33,20 +33,25 @@ jobs:
           fi
           npx cap sync android || true
 
-      - name: Decode & Verify Keystore
+      - name: Decode & Verify Keystore (if provided)
         env:
           KEYSTORE_BASE64: ${{ secrets.KEYSTORE_BASE64 }}
           KEY_STORE_PASSWORD: ${{ secrets.KEY_STORE_PASSWORD }}
         run: |
           mkdir -p android/app
-          printf '%s' "$KEYSTORE_BASE64" | tr -d '[:space:]' | base64 --decode > android/release-key.jks
-          cp android/release-key.jks android/app/release-key.jks
-          ls -lh android/release-key.jks android/app/release-key.jks
-          keytool -list -keystore android/release-key.jks -storepass "$KEY_STORE_PASSWORD"
+          if [ -n "$KEYSTORE_BASE64" ]; then
+            printf '%s' "$KEYSTORE_BASE64" | tr -d '[:space:]' | base64 --decode > android/release-key.jks
+            cp android/release-key.jks android/app/release-key.jks
+            ls -lh android/release-key.jks android/app/release-key.jks
+            keytool -list -keystore android/release-key.jks -storepass "$KEY_STORE_PASSWORD"
+          else
+            echo "KEYSTORE_BASE64 is empty; skipping signing setup."
+          fi
 
-      - name: Build Signed Release AAB
+      - name: Build Release AAB
         working-directory: android
         env:
+          KEYSTORE_BASE64: ${{ secrets.KEYSTORE_BASE64 }}
           KEY_STORE_PASSWORD: ${{ secrets.KEY_STORE_PASSWORD }}
           KEY_ALIAS: ${{ secrets.KEY_ALIAS }}
           KEY_PASSWORD: ${{ secrets.KEY_PASSWORD }}
@@ -56,11 +61,15 @@ jobs:
             gradle wrapper --gradle-version 8.9 --distribution-type all || gradle wrapper
           fi
           chmod +x ./gradlew
-          ./gradlew bundleRelease \
-            -Pandroid.injected.signing.store.file=release-key.jks \
-            -Pandroid.injected.signing.store.password="$KEY_STORE_PASSWORD" \
-            -Pandroid.injected.signing.key.alias="$KEY_ALIAS" \
-            -Pandroid.injected.signing.key.password="$KEY_PASSWORD"
+          if [ -n "$KEYSTORE_BASE64" ]; then
+            ./gradlew bundleRelease \
+              -Pandroid.injected.signing.store.file=release-key.jks \
+              -Pandroid.injected.signing.store.password="$KEY_STORE_PASSWORD" \
+              -Pandroid.injected.signing.key.alias="$KEY_ALIAS" \
+              -Pandroid.injected.signing.key.password="$KEY_PASSWORD"
+          else
+            ./gradlew bundleRelease
+          fi
 
       - name: Upload AAB Artifact
         uses: actions/upload-artifact@v4
