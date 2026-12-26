@@ -33,14 +33,16 @@ jobs:
           fi
           npx cap sync android || true
 
-      - name: Decode Keystore
+      - name: Decode & Verify Keystore
         env:
           KEYSTORE_BASE64: ${{ secrets.KEYSTORE_BASE64 }}
+          KEY_STORE_PASSWORD: ${{ secrets.KEY_STORE_PASSWORD }}
         run: |
           mkdir -p android/app
-          echo "$KEYSTORE_BASE64" | base64 --decode > android/release-key.jks
+          printf '%s' "$KEYSTORE_BASE64" | tr -d '[:space:]' | base64 --decode > android/release-key.jks
           cp android/release-key.jks android/app/release-key.jks
-          ls -la android/release-key.jks android/app/release-key.jks
+          ls -lh android/release-key.jks android/app/release-key.jks
+          keytool -list -keystore android/release-key.jks -storepass "$KEY_STORE_PASSWORD"
 
       - name: Build Signed Release AAB
         working-directory: android
